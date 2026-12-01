@@ -220,7 +220,7 @@ const COLORS = [
   { k:'oliva', n:'oliva', c:'#5A8A2A' }, { k:'viola', n:'viola', c:'#7650C6' }, { k:'arancio', n:'arancio', c:'#CF6A1E' },
   { k:'rosa', n:'rosa', c:'#BF4678' }, { k:'acqua', n:'verde acqua', c:'#13867A' }, { k:'cacao', n:'cacao', c:'#8A5A33' }
 ];
-const IMP = '#C93A2E', INS = '#2A5CC9', NEUTRO = '#8A7B71';
+const IMP = '#C93A2E', INS = '#2A5CC9', NEUTRO = '#8A7B71', HOL = '#22AFC4';
 const MULT = { 1:'Facile', 2:'Media', 3:'Difficile' };
 const TYPES = { todo:'Da fare · breve', long:'Da fare · lungo', wishCose:'Wishlist cose', wishEsp:'Wishlist esperienze' };
 const CATS = [['colazione','Colazione'],['ristoranti','Ristoranti'],['gelaterie','Gelaterie']];
@@ -289,7 +289,7 @@ const me = () => S.users[S.me] || null;
 const other = () => Object.values(S.users).find((u) => u.id !== S.me) || null;
 const colorOf = (id) => { const u = S.users[id]; const c = u && COLORS.find((x) => x.k === u.color); return c ? c.c : NEUTRO; };
 const nameOf = (id) => (S.users[id] && S.users[id].name) || 'l’altra persona';
-const evColor = (ev) => ev.important ? IMP : ev.owner === 'both' ? INS : colorOf(ev.owner);
+const evColor = (ev) => ev.holiday ? HOL : ev.important ? IMP : ev.owner === 'both' ? INS : colorOf(ev.owner);
 const evTag = (ev, forList) => {
   if (ev.important) return 'Importante';
   if (ev.owner === 'both') return 'Insieme';
@@ -404,6 +404,21 @@ function onData(data) {
 }
 
 // ================== CALCOLI ==================
+// Festività nazionali italiane (con Pasqua e Pasquetta calcolate) e il patrono di Roma
+function easter(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const n = h + l - 7 * m + 114;
+  return new Date(y, Math.floor(n / 31) - 1, (n % 31) + 1);
+}
+function holidays(y) {
+  const L = [[0, 1, 'Capodanno'], [0, 6, 'Epifania'], [3, 25, 'Festa della Liberazione'], [4, 1, 'Festa dei Lavoratori'], [5, 2, 'Festa della Repubblica'],
+    [5, 29, 'Santi Pietro e Paolo · patrono di Roma'], [7, 15, 'Ferragosto'], [10, 1, 'Ognissanti'], [11, 8, 'Immacolata Concezione'], [11, 25, 'Natale'], [11, 26, 'Santo Stefano']];
+  if (y >= 2026) L.push([9, 4, 'San Francesco d’Assisi']);
+  const e = easter(y), out = L.map(([m, d, t]) => [ymd(new Date(y, m, d)), t]);
+  out.push([ymd(e), 'Pasqua'], [ymd(addDays(e, 1)), 'Lunedì dell’Angelo']);
+  return out.map(([date, title]) => ({ date, ev: { id: 'hol-' + date, title, holiday: true, repeat: 'yearly', time: '', end: '', owner: 'hol' } }));
+}
 function occurrences(from, to) {
   const F = parse(from), T = parse(to), res = [];
   for (const ev of S.events) {
@@ -414,7 +429,8 @@ function occurrences(from, to) {
     else if (ev.repeat === 'weekly') { let d = st > F ? st : F; while (dow(d) !== dow(st)) d = addDays(d, 1); for (; d <= T; d = addDays(d, 7)) push(d); }
     else if (st >= F && st <= T) push(st);
   }
-  return res.sort((a, b) => a.date.localeCompare(b.date) || (a.ev.time || '').localeCompare(b.ev.time || ''));
+  for (let y = F.getFullYear(); y <= T.getFullYear(); y++) holidays(y).forEach((h) => { if (h.date >= from && h.date <= to) res.push(h); });
+  return res.sort((a, b) => a.date.localeCompare(b.date) || (a.ev.holiday ? -1 : 0) - (b.ev.holiday ? -1 : 0) || (a.ev.time || '').localeCompare(b.ev.time || ''));
 }
 function scoreFor(id, wk) {
   const gs = S.goals.filter((g) => g.owner === id && g.week === wk);
@@ -570,10 +586,12 @@ function doneSection() {
 // ---------- calendario ----------
 function legend() {
   const o = other();
-  return `<div class="legend"><span><span class="dot" style="background:${colorOf(S.me)}"></span>${esc(nameOf(S.me))}</span>${o ? `<span><span class="dot" style="background:${colorOf(o.id)}"></span>${esc(o.name)}</span>` : ''}<span><span class="dot" style="background:${INS}"></span>Insieme</span><span><span class="dot" style="background:${IMP}"></span>Importante</span><span><span class="dot" style="background:var(--muted);opacity:.45"></span>Più chiari: si ripetono</span></div>`;
+  return `<div class="legend"><span><span class="dot" style="background:${colorOf(S.me)}"></span>${esc(nameOf(S.me))}</span>${o ? `<span><span class="dot" style="background:${colorOf(o.id)}"></span>${esc(o.name)}</span>` : ''}<span><span class="dot" style="background:${INS}"></span>Insieme</span><span><span class="dot" style="background:${IMP}"></span>Importante</span><span><span class="dot" style="background:${HOL};opacity:.55"></span>Festività</span><span><span class="dot" style="background:var(--muted);opacity:.45"></span>Più chiari: si ripetono</span></div>`;
 }
 function evButton(o, cls) {
-  const ev = o.ev, tag = evTag(ev, true);
+  const ev = o.ev;
+  if (ev.holiday) return `<div class="${cls} rec" style="${pv(HOL)}"><span class="dot" style="background:var(--c);width:8px;height:8px"></span><span class="t">festa</span><span class="x">${esc(ev.title)}</span></div>`;
+  const tag = evTag(ev, true);
   return `<button class="${cls}${ev.repeat !== 'none' ? ' rec' : ''}" style="${pv(evColor(ev))}" data-a="ev-open" data-id="${ev.id}" data-d="${o.date}"><span class="dot" style="background:var(--c);width:8px;height:8px"></span><span class="t">${ev.time || 'tutto'}</span><span class="x">${esc(ev.title)}${tag && !ev.important && ev.owner !== 'both' ? `<span class="f">${esc(tag)}</span>` : ''}</span>${ev.repeat !== 'none' ? `<span style="color:var(--d)" title="Si ripete">${svg(IC.rep, 15)}</span>` : ''}</button>`;
 }
 function calendarView() {
