@@ -18,6 +18,7 @@
 <style>
 :root{--bg:#FBF0E8;--card:#FFFFFF;--ink:#2A1E18;--muted:#6E5D52;--line:#EFDDD0;--soft:#F8ECE3;--nav:#2A1E18;--imp:#C93A2E;--ins:#2A5CC9}
 *{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -193,6 +194,22 @@ ul.list .done .txt{text-decoration:line-through;color:var(--muted)}
 .login h1{margin:0;font-size:32px;font-weight:800;letter-spacing:-.02em}
 .err{color:var(--imp);font-size:13px;font-weight:600;min-height:18px}
 .loading{padding:30vh 0;text-align:center;color:var(--muted);font-weight:600}
+.add input,.add select,.fld input,.fld textarea,.fld select{font-size:16px}
+#app{overflow-x:clip}
+.pin{max-width:420px;margin:0 auto;padding:7vh 24px 40px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.pin h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em}
+.dots{display:flex;gap:14px;margin:8px 0 2px;align-self:center}
+.dots span{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}
+.dots span.on{background:var(--ink)}
+.dots.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.keypad{display:grid;grid-template-columns:repeat(3,72px);gap:14px 24px;justify-content:center;align-self:center;margin-top:6px}
+.keypad button{width:72px;height:72px;border-radius:50%;border:0;background:#fff;font-size:28px;font-weight:700;box-shadow:0 1px 3px rgba(42,30,24,.12);display:flex;align-items:center;justify-content:center}
+.keypad button:active{background:var(--soft)}
+.keypad .ghost{background:none;box-shadow:none}
+.textlink{border:0;background:none;color:var(--muted);font-weight:700;font-size:14px;text-decoration:underline;padding:8px 10px;min-height:44px}
+.banner{margin:12px 20px 0;padding:12px 14px;border-radius:18px;background:#FFF6D9;color:#5C4500;display:flex;align-items:center;gap:12px;font-size:13px;line-height:1.4}
+.banner button{flex:none;height:40px;padding:0 14px;border-radius:12px;border:0;background:var(--ink);color:#fff;font-weight:700;font-size:13px}
 </style>
 </head>
 <body>
@@ -276,7 +293,7 @@ const votoLbl = (v) => fmtR(v) + (v === 1 ? ' stella' : ' stelle');
 
 // ================== STATO ==================
 const S = {
-  mode: FIREBASE_CONFIG ? 'firebase' : 'demo', me: null, authed: false, loaded: false,
+  mode: FIREBASE_CONFIG ? 'firebase' : 'demo', me: null, authed: false, authReady: false, loaded: false, gate: null, pub: null, pad: null, oldCode: '',
   users: {}, events: [], items: [], goals: [], places: [],
   tab: 'profilo', cal: 'week', anchor: today(), selDay: today(),
   open: { obiettivi:true, dafare:true, lungo:false, wish:false, mangiare:false, fatte:false },
@@ -368,12 +385,26 @@ const FireDB = {
     const [app, fs, au] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-firestore.js'), import(base + 'firebase-auth.js')]);
     this.fs = fs; this.au = au;
     const a = app.initializeApp(FIREBASE_CONFIG);
-    this.db = fs.getFirestore(a); this.auth = au.getAuth(a);
+    this.db = fs.getFirestore(a);
+    // l'accesso resta salvato sul dispositivo (IndexedDB, e in alternativa localStorage)
+    try { this.auth = au.initializeAuth(a, { persistence: [au.indexedDBLocalPersistence, au.browserLocalPersistence] }); } catch (e) { this.auth = au.getAuth(a); }
     this.unsubs = [];
+    // nomi e colori dei due profili, leggibili anche prima di entrare, per scegliere "chi sei"
+    const subPub = () => {
+      if (this.pubUnsub) this.pubUnsub();
+      this.pubUnsub = fs.onSnapshot(fs.doc(this.db, 'pubblico', 'profili'), (d) => { S.pub = d.exists() ? d.data() : { list: [] }; if (!S.authed) render(); else maybeAskPin(); }, () => { S.pub = null; if (!S.authed) render(); });
+    };
+    subPub();
+    // finché non sappiamo se il dispositivo è già collegato mostriamo solo il caricamento
+    const wait = setTimeout(() => { if (!S.authReady) { S.authReady = true; render(); } }, 7000);
     au.onAuthStateChanged(this.auth, (user) => {
+      clearTimeout(wait);
       this.unsubs.forEach((u) => u()); this.unsubs = [];
-      S.authed = !!user; S.me = user ? localStorage.getItem(ME_KEY) : null; S.loaded = false;
+      S.authReady = true; S.authed = !!user; S.me = localStorage.getItem(ME_KEY); S.loaded = false;
+      if (S.pad && S.pad.kind === 'login') S.pad = null;
+      subPub();
       if (!user) { render(); return; }
+      S.gate = null;
       const data = { users: [], events: [], items: [], goals: [], places: [] };
       const got = new Set();
       Object.keys(data).forEach((col) => {
@@ -386,6 +417,7 @@ const FireDB = {
     });
   },
   login(email, pw) { return this.au.signInWithEmailAndPassword(this.auth, email, pw); },
+  setPassword(pw) { return this.au.updatePassword(this.auth.currentUser, pw); },
   logout() { return this.au.signOut(this.auth); },
   add(col, obj) { return this.fs.addDoc(this.fs.collection(this.db, col), obj).then((r) => r.id); },
   update(col, id, patch) { return this.fs.updateDoc(this.fs.doc(this.db, col, id), patch); },
@@ -401,6 +433,12 @@ function onData(data) {
   S.loaded = true;
   render();
   if (S.mode === 'demo' && !me() && !S.sheet) openProfile(true);
+  if (S.mode === 'firebase' && S.authed) {
+    const list = Object.values(S.users).filter((u) => u.name).map((u) => ({ id: u.id, name: u.name, color: u.color || '' })).sort((a, b) => a.id.localeCompare(b.id));
+    const js = JSON.stringify(list);
+    if (js !== JSON.stringify((S.pub && S.pub.list) || []) && js !== S.pubSent) { S.pubSent = js; Promise.resolve(DB.put('pubblico', 'profili', { list })).catch(() => {}); }
+    maybeAskPin();
+  }
 }
 
 // ================== CALCOLI ==================
@@ -444,7 +482,8 @@ const weekOf = (s) => ymd(monday(parse(s)));
 // ================== RENDER ==================
 const $app = document.getElementById('app'), $sheet = document.getElementById('sheet');
 function render() {
-  if (S.mode === 'firebase' && !S.authed) { $app.innerHTML = loginView(); return; }
+  if (S.mode === 'firebase' && !S.authReady) { $app.innerHTML = splash(); return; }
+  if (S.mode === 'firebase' && !S.authed) { $app.innerHTML = gateView(); drawDots(); return; }
   if (!S.loaded) { $app.innerHTML = '<div class="loading">Caricamento…</div>'; return; }
   if (S.mode === 'firebase' && !me() && !S.creating) { $app.innerHTML = pickerView(); return; }
   const a = document.activeElement, keep = a && a.id && $app.contains(a) ? { id: a.id, v: a.value, s: a.selectionStart, e: a.selectionEnd } : null;
@@ -473,7 +512,8 @@ function profileView() {
   const u = me() || { id: S.me, name: '', color: '' };
   const col = COLORS.find((x) => x.k === u.color);
   const demo = S.mode === 'demo' ? `<div class="demo"><b>Modalità prova.</b> I dati restano solo su questo dispositivo finché non colleghiamo il database. Prova come:<br>${Object.values(S.users).map((x) => `<button data-a="demo-user" data-v="${x.id}" aria-pressed="${x.id === S.me}">${esc(x.name)}</button>`).join('')}<button data-a="demo-reset">Ricomincia la prova</button></div>` : '';
-  return demo + `<header class="ph">${avatar(u)}<div style="flex:1;min-width:0"><div class="small muted">Ciao,</div><div class="ph-name">${esc(u.name)}</div><div class="ph-col"><span class="dot" style="background:${colorOf(u.id)}"></span>Il tuo colore: ${col ? col.n : '—'}</div></div><button class="icon-btn" data-a="profile-edit" aria-label="Modifica nome, foto e colore">${svg(IC.pencil)}</button></header>`
+  const pinBanner = S.mode === 'firebase' && S.pub && !S.pub.pinSet ? '<div class="banner"><span style="flex:1"><b>Novità:</b> trasformate il codice di casa in un PIN di 6 cifre, con il tastierino.</span><button data-a="pin-setup">Crea il PIN</button></div>' : '';
+  return demo + pinBanner + `<header class="ph">${avatar(u)}<div style="flex:1;min-width:0"><div class="small muted">Ciao,</div><div class="ph-name">${esc(u.name)}</div><div class="ph-col"><span class="dot" style="background:${colorOf(u.id)}"></span>Il tuo colore: ${col ? col.n : '—'}</div></div><button class="icon-btn" data-a="profile-edit" aria-label="Modifica nome, foto e colore">${svg(IC.pencil)}</button></header>`
     + reminderView() + goalsSection() + todoSection() + wishSection() + foodSection() + doneSection();
 }
 
@@ -618,10 +658,79 @@ function calendarView() {
     ${legend()}${body}`;
 }
 
-function loginView() {
-  return `<form class="login" data-f="login"><img src="icon-192.png" alt="" width="96" height="96" style="border-radius:24px"><h1>Girasoli</h1><div class="muted" style="font-size:15px;line-height:1.5">Scrivi il codice di casa. Serve solo la prima volta su questo dispositivo.</div>
+const splash = () => '<div class="pin" style="padding-top:30vh"><img src="icon-192.png" alt="" width="84" height="84" style="border-radius:22px"><div class="muted" style="font-weight:600">Caricamento…</div></div>';
+function miniAvatar(p, size) {
+  const c = (COLORS.find((x) => x.k === p.color) || { c: NEUTRO }).c;
+  const ini = (p.name || '?').trim().split(/\s+/).map((x) => x[0]).slice(0, 2).join('').toUpperCase();
+  return `<div class="avatar" style="--c:${c};--cs:${soft(c)};--cd:${deep(c)};width:${size}px;height:${size}px"><div>${esc(ini)}</div></div>`;
+}
+const padHTML = () => `<div class="dots" id="pad-dots" aria-live="polite"></div><div class="keypad" role="group" aria-label="Tastierino numerico">${['1','2','3','4','5','6','7','8','9'].map((k) => `<button type="button" data-a="pad-key" data-v="${k}">${k}</button>`).join('')}<span></span><button type="button" data-a="pad-key" data-v="0">0</button><button type="button" class="ghost" data-a="pad-key" data-v="del" aria-label="Cancella l’ultima cifra">${svg('<path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17 9.5l-5 5M12 9.5l5 5"/>', 28)}</button></div>`;
+function gateView() {
+  const list = (S.pub && S.pub.list) || [], who = list.find((p) => p.id === S.me);
+  if (S.gate === 'code') return codeView();
+  if (list.length && !who) {
+    return `<div class="login"><img src="icon-192.png" alt="" width="96" height="96" style="border-radius:24px"><h1>Chi sei?</h1><div class="muted" style="font-size:15px;line-height:1.5">Scegli il tuo profilo, poi ti chiedo il PIN di casa. Questo dispositivo se lo ricorderà.</div>
+      <div class="picks">${list.map((p) => `<button class="pickbtn" data-a="gate-who" data-id="${p.id}">${miniAvatar(p, 52)}<span>${esc(p.name)}</span></button>`).join('')}</div></div>`;
+  }
+  if (!S.pad || S.pad.kind !== 'login') S.pad = { kind: 'login', len: 6, buf: '', onDone: pinLogin };
+  const showCode = !S.pub || !S.pub.pinSet;
+  return `<div class="pin">${who ? miniAvatar(who, 76) : '<img src="icon-192.png" alt="" width="84" height="84" style="border-radius:22px">'}<h1>${who ? 'Ciao ' + esc(who.name) : 'Girasoli'}</h1><div class="muted" style="font-size:15px">Inserisci il PIN di casa</div>${padHTML()}<div class="err" id="pad-err"></div>
+    ${who ? `<button class="textlink" data-a="gate-change">Non sei ${esc(who.name)}?</button>` : ''}${showCode ? '<button class="textlink" data-a="gate-code">Non avete ancora il PIN? Entra con il codice</button>' : ''}</div>`;
+}
+function codeView() {
+  return `<form class="login" data-f="login"><img src="icon-192.png" alt="" width="96" height="96" style="border-radius:24px"><h1>Girasoli</h1><div class="muted" style="font-size:15px;line-height:1.5">Scrivi il codice di casa. Subito dopo ti chiedo di trasformarlo in un PIN di 6 cifre.</div>
     <label class="fld">Codice di casa<input id="lg-code" type="password" autocomplete="current-password" required></label>
-    <div class="err" id="lg-err"></div><button class="btn">Entra</button></form>`;
+    <div class="err" id="lg-err"></div><button class="btn">Entra</button><button type="button" class="textlink" data-a="gate-pin">Torna al PIN</button></form>`;
+}
+function drawDots() {
+  const d = document.getElementById('pad-dots'); if (!d || !S.pad) return;
+  d.innerHTML = Array.from({ length: S.pad.len }, (_, i) => `<span class="${i < S.pad.buf.length ? 'on' : ''}"></span>`).join('');
+}
+function padPress(v) {
+  const p = S.pad; if (!p || p.busy) return;
+  if (v === 'del') p.buf = p.buf.slice(0, -1); else if (p.buf.length < p.len) p.buf += v;
+  const e = document.getElementById('pad-err'); if (e && v !== 'del') e.textContent = '';
+  drawDots();
+  if (p.buf.length === p.len) { p.busy = true; const b = p.buf; setTimeout(async () => { try { await p.onDone(b); } finally { p.busy = false; } }, 150); }
+}
+function padFail(msg) {
+  if (S.pad) S.pad.buf = '';
+  drawDots();
+  const d = document.getElementById('pad-dots'); if (d) { d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); }
+  const e = document.getElementById('pad-err'); if (e) e.textContent = msg;
+}
+async function pinLogin(pin) {
+  try { await FireDB.login(CASA_EMAIL, pin); }
+  catch (x) { padFail(/too-many/.test(x.code || '') ? 'Troppi tentativi: riprova tra qualche minuto.' : /invalid|wrong|credential|not-found/.test(x.code || '') ? 'PIN sbagliato.' : 'Accesso non riuscito: ' + (x.code || x.message)); }
+}
+function maybeAskPin() {
+  if (S.mode === 'firebase' && S.authed && S.oldCode && S.pub && !S.pub.pinSet && !S.sheet && me()) openSetPin();
+}
+function openSetPin() { S.pinStep = S.oldCode ? 'new' : 'old'; S.newPin = ''; showPinStep(); }
+function showPinStep(msg) {
+  const hasPin = !!(S.pub && S.pub.pinSet);
+  if (S.pinStep === 'old') {
+    S.pad = null;
+    openSheet(`<form data-f="pin-old" style="display:flex;flex-direction:column;gap:14px"><div class="sh-top"><h2>PIN di casa</h2>${closeBtn()}</div>
+      <div class="muted" style="font-size:14px;line-height:1.5">Per sicurezza scrivi prima ${hasPin ? 'il PIN attuale' : 'il codice di casa che usate adesso'}.</div>
+      <label class="fld">${hasPin ? 'PIN attuale' : 'Codice attuale'}<input id="pin-old" type="password" ${hasPin ? 'inputmode="numeric"' : ''} autocomplete="current-password" required></label>
+      <div class="err">${msg || ''}</div><button class="btn">Avanti</button></form>`, { label: 'PIN di casa' });
+    return;
+  }
+  const again = S.pinStep === 'again';
+  S.pad = { kind: 'set', len: 6, buf: '', onDone: async (b) => {
+    if (!again) { S.newPin = b; S.pinStep = 'again'; showPinStep(); return; }
+    if (b !== S.newPin) { S.pinStep = 'new'; showPinStep('I due PIN non coincidono, riprova.'); return; }
+    try {
+      await FireDB.setPassword(b);
+      await DB.put('pubblico', 'profili', { pinSet: true });
+      S.oldCode = ''; closeSheet(); toast('PIN salvato: da ora si entra con il PIN di casa.');
+    } catch (x) { S.pinStep = 'new'; showPinStep('Non sono riuscito a salvarlo (' + (x.code || x.message) + '). Riprova.'); }
+  } };
+  openSheet(`<div class="sh-top"><h2>${again ? 'Ripeti il PIN' : 'Scegli il PIN di casa'}</h2>${closeBtn()}</div>
+    <div class="muted" style="font-size:14px;line-height:1.5">${again ? 'Scrivilo di nuovo per conferma.' : '6 cifre, uguale per tutti e due. Lo userete per entrare da un nuovo dispositivo.'}</div>
+    ${padHTML()}<div class="err" id="pad-err" style="text-align:center">${msg || ''}</div>`, { label: 'PIN di casa' });
+  drawDots();
 }
 function pickerView() {
   const users = Object.values(S.users).filter((u) => u.name).sort((a, b) => a.name.localeCompare(b.name));
@@ -636,7 +745,7 @@ function openSheet(html, opts = {}) {
   document.body.style.overflow = 'hidden';
   if (opts.mount) opts.mount($sheet);
 }
-function closeSheet() { S.sheet = null; $sheet.innerHTML = ''; document.body.style.overflow = ''; if (S.creating && !me()) { S.creating = false; S.me = null; render(); } }
+function closeSheet() { if (S.pad && S.pad.kind === 'set') S.pad = null; S.sheet = null; $sheet.innerHTML = ''; document.body.style.overflow = ''; if (S.creating && !me()) { S.creating = false; S.me = null; render(); } }
 const closeBtn = () => `<button class="close" data-a="close" aria-label="Chiudi">${svg(IC.x, 18)}</button>`;
 const pressed = (g) => { const b = $sheet.querySelector(`[data-g="${g}"][aria-pressed="true"]`); return b ? b.dataset.v : null; };
 
@@ -691,7 +800,7 @@ function openProfile(setup) {
     <div class="photo-row"><div id="p-av">${avatar({ ...u, photo, color: cur }, 72)}</div><div style="display:flex;flex-direction:column;gap:6px"><label class="filebtn">Scegli foto<input id="p-photo" type="file" accept="image/*"></label>${photo ? '<button type="button" class="link-btn" style="padding:0;min-height:30px" data-a="photo-clear">Togli foto</button>' : ''}</div></div>
     <label class="fld">Nome<input id="p-name" value="${esc(u.name)}" required autocomplete="off" placeholder="Come ti chiami?"></label>
     <div class="fld">Il tuo colore<div class="colors">${COLORS.map((c) => { const taken = o && o.color === c.k; return `<button type="button" data-a="choose" data-g="color" data-v="${c.k}" aria-pressed="${cur === c.k}" ${taken ? 'disabled' : ''}><span class="dot" style="background:${c.c};width:18px;height:18px"></span><span>${c.n}${taken ? `<span class="tiny muted" style="display:block">di ${esc(o.name)}</span>` : ''}</span></button>`; }).join('')}</div><span class="tiny muted" style="font-weight:500">Rosso e blu sono riservati a importante e insieme.</span></div>
-    <button class="btn">Salva</button>${!setup && S.mode === 'firebase' ? '<button type="button" class="btn light" data-a="switch-me">Cambia profilo</button>' : ''}</form>`, {
+    <button class="btn">Salva</button>${!setup && S.mode === 'firebase' ? '<button type="button" class="btn light" data-a="pin-setup">Cambia il PIN di casa</button><button type="button" class="btn light" data-a="switch-me">Cambia profilo</button>' : ''}</form>`, {
     label: 'Profilo', locked: setup,
     mount: (root) => {
       S.sheet.photo = photo;
@@ -779,7 +888,13 @@ document.addEventListener('click', (e) => {
     case 'profile-edit': openProfile(false); break;
     case 'photo-clear': S.sheet.photo = ''; refreshAv(); el.remove(); break;
     case 'logout': closeSheet(); FireDB.logout(); break;
-    case 'pick-me': S.me = id; localStorage.setItem(ME_KEY, id); render(); window.scrollTo(0, 0); break;
+    case 'pick-me': S.me = id; localStorage.setItem(ME_KEY, id); render(); window.scrollTo(0, 0); maybeAskPin(); break;
+    case 'gate-who': S.me = id; localStorage.setItem(ME_KEY, id); S.gate = 'pin'; S.pad = null; render(); break;
+    case 'gate-change': localStorage.removeItem(ME_KEY); S.me = null; S.gate = null; S.pad = null; render(); break;
+    case 'gate-code': S.gate = 'code'; render(); break;
+    case 'gate-pin': S.gate = null; S.pad = null; render(); break;
+    case 'pad-key': padPress(v); break;
+    case 'pin-setup': closeSheet(); openSetPin(); break;
     case 'pick-new': S.me = 'p' + uid(); S.creating = true; render(); openProfile(true); break;
     case 'switch-me': localStorage.removeItem(ME_KEY); S.me = null; closeSheet(); render(); break;
     case 'place-new': openPlace(null); break;
@@ -838,11 +953,22 @@ document.addEventListener('submit', async (e) => {
     if (id) run(DB.update('places', id, data)); else run(DB.add('places', { ...data, votes: {}, createdBy: S.me, createdAt: Date.now() }));
     S.fTab = data.cat; S.fMode = data.visited ? 'visitati' : 'davisitare'; closeSheet(); render();
   }
+  if (k === 'pin-old') {
+    const v = f.querySelector('#pin-old').value;
+    try { await FireDB.login(CASA_EMAIL, v); S.oldCode = v; S.pinStep = 'new'; showPinStep(); }
+    catch (x) { showPinStep(/invalid|wrong|credential/.test(x.code || '') ? 'Non è giusto, riprova.' : 'Errore: ' + (x.code || x.message)); }
+  }
   if (k === 'login') {
     const err = document.getElementById('lg-err'); err.textContent = '';
-    try { await FireDB.login(CASA_EMAIL, document.getElementById('lg-code').value); }
+    const code = document.getElementById('lg-code').value;
+    try { S.oldCode = code; await FireDB.login(CASA_EMAIL, code); }
     catch (x) { err.textContent = /invalid|wrong|not-found|credential/.test(x.code || '') ? 'Codice sbagliato.' : 'Accesso non riuscito: ' + (x.code || x.message); }
   }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (!S.pad || !document.getElementById('pad-dots') || /INPUT|TEXTAREA/.test((e.target.tagName || ''))) return;
+  if (/^[0-9]$/.test(e.key)) padPress(e.key); else if (e.key === 'Backspace') padPress('del');
 });
 
 // a mezzanotte (o quando si riapre l'app) aggiorna "oggi"
@@ -851,7 +977,7 @@ setInterval(() => { if (today() !== lastDay) { lastDay = today(); render(); } },
 document.addEventListener('visibilitychange', () => { if (!document.hidden && today() !== lastDay) { lastDay = today(); render(); } });
 
 // ================== AVVIO ==================
-if (S.mode === 'firebase') { FireDB.start(onData).then(render).catch((e) => { $app.innerHTML = '<div class="loading">Non riesco a collegarmi al database.<br><span class="small">' + esc(e.message) + '</span></div>'; }); }
+if (S.mode === 'firebase') { render(); FireDB.start(onData).catch((e) => { $app.innerHTML = '<div class="loading">Non riesco a collegarmi al database.<br><span class="small">' + esc(e.message) + '</span></div>'; }); }
 else LocalDB.start(onData);
 </script>
 </body>
