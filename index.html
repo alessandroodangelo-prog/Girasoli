@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
-:root{--bg:#FBF0E8;--card:#FFFFFF;--ink:#2A1E18;--muted:#6E5D52;--line:#EFDDD0;--soft:#F8ECE3;--nav:#2A1E18;--imp:#C93A2E;--ins:#2A5CC9}
+:root{--bg:#FBF0E8;--card:#FFFFFF;--ink:#2A1E18;--muted:#6E5D52;--line:#EFDDD0;--soft:#F8ECE3;--nav:#2A1E18;--imp:#7341B8;--danger:#C93A2E;--ins:#2A5CC9}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
@@ -151,11 +151,11 @@ ul.list .done .txt{text-decoration:line-through;color:var(--muted)}
 .chip{flex:1;min-height:44px;padding:0 10px;border-radius:14px;border:2px solid transparent;background:var(--bg);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px}
 .chip[aria-pressed=true]{border-color:var(--cc,var(--ink));background:var(--cs,#fff)}
 .chip[disabled]{opacity:.4;cursor:not-allowed}
-.impbox{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:#FBE3DF;cursor:pointer}
+.impbox{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:#EEE7F7;cursor:pointer}
 .impbox input{accent-color:var(--imp);width:24px;height:24px}
 .btn{height:52px;border-radius:16px;border:0;background:var(--ink);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;text-decoration:none}
 .btn.light{background:#fff;color:var(--ink);border:1px solid var(--line)}
-.btn.red{background:#fff;color:var(--imp);border:1px solid var(--line)}
+.btn.red{background:#fff;color:var(--danger);border:1px solid var(--line)}
 .btns{display:flex;gap:8px}
 .info{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.45}
 .info svg{flex:none;color:var(--muted)}
@@ -192,7 +192,7 @@ ul.list .done .txt{text-decoration:line-through;color:var(--muted)}
 /* accesso */
 .login{max-width:420px;margin:0 auto;padding:12vh 24px 40px;display:flex;flex-direction:column;gap:14px}
 .login h1{margin:0;font-size:32px;font-weight:800;letter-spacing:-.02em}
-.err{color:var(--imp);font-size:13px;font-weight:600;min-height:18px}
+.err{color:var(--danger);font-size:13px;font-weight:600;min-height:18px}
 .loading{padding:30vh 0;text-align:center;color:var(--muted);font-weight:600}
 .add input,.add select,.fld input,.fld textarea,.fld select{font-size:16px}
 #app{overflow-x:clip}
@@ -210,6 +210,27 @@ ul.list .done .txt{text-decoration:line-through;color:var(--muted)}
 .textlink{border:0;background:none;color:var(--muted);font-weight:700;font-size:14px;text-decoration:underline;padding:8px 10px;min-height:44px}
 .banner{margin:12px 20px 0;padding:12px 14px;border-radius:18px;background:#FFF6D9;color:#5C4500;display:flex;align-items:center;gap:12px;font-size:13px;line-height:1.4}
 .banner button{flex:none;height:40px;padding:0 14px;border-radius:12px;border:0;background:var(--ink);color:#fff;font-weight:700;font-size:13px}
+.lbadge{display:inline-block;margin-left:8px;vertical-align:middle;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--soft);color:#4E4038}
+.lbadge.sh{background:#E7EEFA;color:#1D4192}
+.seg.wrap{flex-wrap:wrap}.seg.wrap button{flex:1 1 auto;padding:0 12px}
+.iconprev{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--bg);font-size:13px;line-height:1.4}
+.subchip{display:inline-flex;align-items:center;gap:2px;height:36px;padding:0 2px 0 12px;border-radius:999px;background:var(--bg);font-size:13px;font-weight:700}
+.subchip button{width:32px;height:32px;border:0;background:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.addlist{display:block;margin:12px 20px 0;width:calc(100% - 40px)}
+/* widget */
+.widget{margin:14px 20px 0;padding:16px 14px 14px 18px;display:flex;gap:14px}
+.wl{width:126px;flex:none;display:flex;flex-direction:column}
+.wday{font-size:12px;font-weight:800;letter-spacing:.04em;color:#B4570F}
+.wnum{font-size:46px;font-weight:700;line-height:1;letter-spacing:-.03em;margin-top:2px}
+.wtoday{margin-top:auto;display:flex;flex-direction:column;gap:5px;padding-top:10px}
+.wr{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.wlab{font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--muted);margin-top:5px}
+.wlab:first-child{margin-top:0}
+.wp{display:flex;align-items:center;gap:6px;min-height:34px;padding:0 8px 0 5px;border-radius:11px;background:var(--s);border:0;width:100%;text-align:left}
+.wp.rec{opacity:.55}
+.wi{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.wt{font-size:12px;font-weight:700;color:var(--d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.wnone{font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -234,10 +255,10 @@ const ME_KEY = 'girasoli-me';
 
 // ================== COSTANTI ==================
 const COLORS = [
-  { k:'oliva', n:'oliva', c:'#5A8A2A' }, { k:'viola', n:'viola', c:'#7650C6' }, { k:'arancio', n:'arancio', c:'#CF6A1E' },
+  { k:'oliva', n:'oliva', c:'#5A8A2A' }, { k:'ardesia', n:'ardesia', c:'#55687A' }, { k:'arancio', n:'arancio', c:'#CF6A1E' },
   { k:'rosa', n:'rosa', c:'#BF4678' }, { k:'acqua', n:'verde acqua', c:'#13867A' }, { k:'cacao', n:'cacao', c:'#8A5A33' }
 ];
-const IMP = '#C93A2E', INS = '#2A5CC9', NEUTRO = '#8A7B71', HOL = '#22AFC4';
+const IMP = '#7341B8', INS = '#2A5CC9', NEUTRO = '#8A7B71', HOL = '#22AFC4';
 const MULT = { 1:'Facile', 2:'Media', 3:'Difficile' };
 const TYPES = { todo:'Da fare · breve', long:'Da fare · lungo', wishCose:'Wishlist cose', wishEsp:'Wishlist esperienze' };
 const CATS = [['colazione','Colazione'],['ristoranti','Ristoranti'],['gelaterie','Gelaterie']];
@@ -294,10 +315,10 @@ const votoLbl = (v) => fmtR(v) + (v === 1 ? ' stella' : ' stelle');
 // ================== STATO ==================
 const S = {
   mode: FIREBASE_CONFIG ? 'firebase' : 'demo', me: null, authed: false, authReady: false, loaded: false, gate: null, pub: null, pad: null, oldCode: '',
-  users: {}, events: [], items: [], goals: [], places: [],
+  users: {}, events: [], items: [], goals: [], places: [], lists: [],
   tab: 'profilo', cal: 'week', anchor: today(), selDay: today(),
   open: { obiettivi:true, dafare:true, lungo:false, wish:false, mangiare:false, fatte:false },
-  wTab: 'wishCose', dTab: 'todo', fTab: 'ristoranti', fMode: 'visitati', sheet: null
+  wTab: 'wishCose', dTab: 'todo', listTab: {}, fTab: 'ristoranti', fMode: 'visitati', sheet: null
 };
 try { Object.assign(S.open, JSON.parse(localStorage.getItem('vq-open') || '{}')); } catch (e) {}
 const saveOpen = () => { try { localStorage.setItem('vq-open', JSON.stringify(S.open)); } catch (e) {} };
@@ -358,7 +379,7 @@ function seedDemo() {
     pl('ristoranti','Da Enzo al 29','Trastevere', true, { [A]:5, [B]:4 }), pl('ristoranti','Trapizzino','Testaccio', true, { [A]:4, [B]:4 }), pl('ristoranti','Santo Palato','San Giovanni', false),
     pl('gelaterie','Fatamorgana','Monti', true, { [A]:4, [B]:5 }), pl('gelaterie','Gelateria del Teatro','Ponte', false)
   ];
-  return { users: [{ id:A, name:'Alessandro', color:'oliva', photo:'' }, { id:B, name:'Giulia', color:'viola', photo:'' }], events, items, goals, places };
+  return { users: [{ id:A, name:'Alessandro', color:'oliva', photo:'' }, { id:B, name:'Giulia', color:'rosa', photo:'' }], events, items, goals, places };
 }
 
 const LocalDB = {
@@ -366,6 +387,7 @@ const LocalDB = {
   start(onData) {
     try { this.data = JSON.parse(localStorage.getItem(this.key)); } catch (e) {}
     if (!this.data) { this.data = seedDemo(); this.save(); }
+    this.data.lists = this.data.lists || [];
     this.onData = onData;
     S.me = localStorage.getItem('vq-demo-me') || 'demo-a'; S.authed = true;
     onData(this.data);
@@ -405,13 +427,13 @@ const FireDB = {
       subPub();
       if (!user) { render(); return; }
       S.gate = null;
-      const data = { users: [], events: [], items: [], goals: [], places: [] };
+      const data = { users: [], events: [], items: [], goals: [], places: [], lists: [] };
       const got = new Set();
       Object.keys(data).forEach((col) => {
         this.unsubs.push(fs.onSnapshot(fs.collection(this.db, col), (snap) => {
           data[col] = snap.docs.map((d) => ({ ...d.data(), id: d.id }));
           got.add(col);
-          if (got.size === 5) onData(data);
+          if (got.size === 6) onData(data);
         }, (err) => toast('Errore del database: ' + err.code)));
       });
     });
@@ -429,7 +451,7 @@ const run = (p) => Promise.resolve(p).catch((e) => toast('Non sono riuscito a sa
 
 function onData(data) {
   S.users = Object.fromEntries(data.users.map((u) => [u.id, u]));
-  S.events = data.events; S.items = data.items; S.goals = data.goals; S.places = data.places;
+  S.events = data.events; S.items = data.items; S.goals = data.goals; S.places = data.places; S.lists = data.lists || [];
   S.loaded = true;
   render();
   if (S.mode === 'demo' && !me() && !S.sheet) openProfile(true);
@@ -514,7 +536,8 @@ function profileView() {
   const demo = S.mode === 'demo' ? `<div class="demo"><b>Modalità prova.</b> I dati restano solo su questo dispositivo finché non colleghiamo il database. Prova come:<br>${Object.values(S.users).map((x) => `<button data-a="demo-user" data-v="${x.id}" aria-pressed="${x.id === S.me}">${esc(x.name)}</button>`).join('')}<button data-a="demo-reset">Ricomincia la prova</button></div>` : '';
   const pinBanner = S.mode === 'firebase' && S.pub && !S.pub.pinSet ? '<div class="banner"><span style="flex:1"><b>Novità:</b> trasformate il codice di casa in un PIN di 6 cifre, con il tastierino.</span><button data-a="pin-setup">Crea il PIN</button></div>' : '';
   return demo + pinBanner + `<header class="ph">${avatar(u)}<div style="flex:1;min-width:0"><div class="small muted">Ciao,</div><div class="ph-name">${esc(u.name)}</div><div class="ph-col"><span class="dot" style="background:${colorOf(u.id)}"></span>Il tuo colore: ${col ? col.n : '—'}</div></div><button class="icon-btn" data-a="profile-edit" aria-label="Modifica nome, foto e colore">${svg(IC.pencil)}</button></header>`
-    + reminderView() + goalsSection() + todoSection() + wishSection() + foodSection() + doneSection();
+    + reminderView() + goalsSection() + todoSection() + wishSection() + foodSection() + myLists().map(listSection).join('') + doneSection()
+    + '<button class="dashed addlist" data-a="list-new">+ Aggiungi una lista</button>';
 }
 
 function reminderView() {
@@ -575,7 +598,62 @@ function trendChart(users, m) {
 }
 
 const SHARED = ['wishCose', 'wishEsp'];
-const visibleItems = (type) => { const t = today(); return S.items.filter((i) => (SHARED.includes(type) || i.owner === S.me) && i.type === type && (!i.done || i.doneDay === t)).sort((a, b) => (a.done - b.done) || ((a.createdAt || 0) - (b.createdAt || 0))); };
+const listOf = (type) => type && type.startsWith('list:') ? S.lists.find((l) => l.id === type.slice(5)) || null : null;
+const isShared = (type) => SHARED.includes(type) || !!(listOf(type) || {}).shared;
+const typeName = (type) => TYPES[type] || (listOf(type) || {}).name || 'Lista';
+// icone scelte in automatico dal nome della lista
+const LICONS = {
+  list: ['lista', '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'],
+  book: ['libro', '<path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13"/>'],
+  film: ['pellicola', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/>'],
+  plane: ['aereo di carta', '<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>'],
+  cart: ['carrello', '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.5 11h11L21 8H7"/>'],
+  gift: ['pacco regalo', '<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M4 13h16M12 9C10 5 6 5 6 7.5S10 9 12 9zm0 0c2-4 6-4 6-1.5S14 9 12 9z"/>'],
+  food: ['posate', '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1-3 3-3 6v4h3"/>'],
+  music: ['nota musicale', '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'],
+  home: ['casa', '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],
+  sport: ['manubrio', '<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>'],
+  leaf: ['foglia', '<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19l8-8"/>'],
+  paw: ['zampa', '<circle cx="8" cy="7" r="2"/><circle cx="16" cy="7" r="2"/><circle cx="4.5" cy="12" r="2"/><circle cx="19.5" cy="12" r="2"/><path d="M12 11c-3 0-5 3-5 5.5A2.5 2.5 0 0 0 9.5 19c1 0 1.6-.5 2.5-.5s1.5.5 2.5.5a2.5 2.5 0 0 0 2.5-2.5c0-2.5-2-5.5-5-5.5z"/>'],
+  game: ['joystick', '<rect x="2" y="7" width="20" height="10" rx="5"/><path d="M7 10v4M5 12h4M15.5 11h.01M18 13h.01"/>'],
+  idea: ['lampadina', '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>'],
+  heart: ['cuore', '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>']
+};
+const ICON_RULES = [[/libr|legg|romanz|fumett/, 'book'], [/film|serie|cinema|tv|netflix/, 'film'], [/viagg|vacanz|gita|gite|mete|weekend/, 'plane'], [/spesa|supermerc|compr|acquist/, 'cart'], [/regal|natale|complean/, 'gift'],
+  [/ricett|cucin|piatt|cena|pranzo|dolci/, 'food'], [/music|concert|canzon|album|disch/, 'music'], [/casa|lavori|traslo|arred|pulizi/, 'home'], [/sport|palestr|allena|corsa|calcio/, 'sport'], [/piant|giardin|fiori|orto/, 'leaf'],
+  [/animal|gatt|cane|cani|veterin/, 'paw'], [/gioc|videog|giochi/, 'game'], [/idee|idea|progett/, 'idea'], [/amor|coppia|insieme|appuntament/, 'heart']];
+const autoIcon = (name) => { const n = (name || '').toLowerCase(); const r = ICON_RULES.find(([re]) => re.test(n)); return r ? r[1] : 'list'; };
+const myLists = () => S.lists.filter((l) => l.shared || l.owner === S.me).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+function listSection(L) {
+  const type = 'list:' + L.id, all = visibleItems(type), subs = L.subs || [];
+  const tab = subs.length ? (subs.includes(S.listTab[L.id]) ? S.listTab[L.id] : subs[0]) : null;
+  const inTab = (x) => !subs.length || (subs.includes(x.sub) ? x.sub : subs[0]) === tab;
+  const open = all.filter((x) => !x.done).length;
+  const title = `${esc(L.name)}<span class="lbadge${L.shared ? ' sh' : ''}">${L.shared ? 'In comune' : 'Solo tua'}</span>`;
+  return section('list-' + L.id, (LICONS[L.icon] || LICONS.list)[1], title, open + (open === 1 ? ' aperta' : ' aperte'), () =>
+    (subs.length ? `<div class="seg wrap" role="group" aria-label="Sottocategorie">${subs.map((x) => `<button data-a="ltab" data-id="${L.id}" data-v="${esc(x)}" aria-pressed="${x === tab}">${esc(x)}</button>`).join('')}</div>` : '')
+    + `<div style="margin-top:6px">${itemRows(all.filter(inTab), !!L.shared)}</div>`
+    + `<form class="add" data-f="item-add" data-type="${type}" data-sub="${esc(tab || '')}"><input id="in-${L.id}" placeholder="Aggiungi…" aria-label="Aggiungi a ${esc(L.name)}" autocomplete="off"><button>Aggiungi</button></form>`
+    + `<button class="link-btn" data-a="list-edit" data-id="${L.id}">Modifica o elimina la lista</button>`);
+}
+const subChip = (x) => `<span class="subchip" data-sub="${esc(x)}">${esc(x)}<button type="button" data-a="ls-sub-del" aria-label="Togli ${esc(x)}">${svg(IC.x, 14)}</button></span>`;
+function openListForm(id) {
+  const L = id ? S.lists.find((l) => l.id === id) : null;
+  const f = L || { name: '', shared: true, subs: [], icon: 'list' }, has = !!(f.subs && f.subs.length);
+  openSheet(`<form data-f="list-save" data-id="${L ? L.id : ''}" style="display:flex;flex-direction:column;gap:14px"><div class="sh-top"><h2>${L ? 'Modifica lista' : 'Nuova lista'}</h2>${closeBtn()}</div>
+    <label class="fld">Nome<input id="ls-name" value="${esc(f.name)}" placeholder="Es. Film da vedere" required autocomplete="off"></label>
+    <div class="iconprev"><span class="sec-i" id="ls-icon">${svg((LICONS[f.icon] || LICONS.list)[1], 22)}</span><span><b>Icona scelta in automatico</b><span class="small muted" style="display:block" id="ls-icon-l">${L ? 'dal nome: ' + (LICONS[f.icon] || LICONS.list)[0] : 'dal nome della lista'}</span></span></div>
+    <div class="fld">Chi la vede<div class="chips"><button type="button" class="chip" data-a="choose" data-g="ls-sh" data-v="0" aria-pressed="${!f.shared}">Solo io</button><button type="button" class="chip" data-a="choose" data-g="ls-sh" data-v="1" aria-pressed="${!!f.shared}" style="--cc:${INS};--cs:${soft(INS)}">In comune</button></div></div>
+    <label class="allday"><input type="checkbox" id="ls-hassubs" ${has ? 'checked' : ''}>Sottocategorie</label>
+    <div id="ls-subs-box" ${has ? '' : 'hidden'}><div class="chips" id="ls-subs" style="justify-content:flex-start">${(f.subs || []).map(subChip).join('')}</div><div class="add" style="margin-top:8px"><input id="ls-sub-in" placeholder="Es. Da vedere" autocomplete="off" aria-label="Nuova sottocategoria"><button type="button" data-a="ls-sub-add">Aggiungi</button></div></div>
+    <button class="btn">${L ? 'Salva' : 'Crea la lista'}</button>${L ? `<button type="button" class="btn red" data-a="list-del" data-id="${L.id}">Elimina la lista</button>` : ''}</form>`, { label: 'Lista' });
+}
+function addSubChip() {
+  const i = $sheet.querySelector('#ls-sub-in'); if (!i) return; const v = i.value.trim(); i.value = '';
+  if (!v || [...$sheet.querySelectorAll('.subchip')].some((c) => c.dataset.sub.toLowerCase() === v.toLowerCase())) return;
+  $sheet.querySelector('#ls-subs').insertAdjacentHTML('beforeend', subChip(v)); i.focus();
+}
+const visibleItems = (type) => { const t = today(); return S.items.filter((i) => (isShared(type) || i.owner === S.me) && i.type === type && (!i.done || i.doneDay === t)).sort((a, b) => (a.done - b.done) || ((a.createdAt || 0) - (b.createdAt || 0))); };
 function itemRows(list, showWho) {
   if (!list.length) return '<div class="empty">Ancora niente qui.</div>';
   return `<ul class="list">${list.map((x) => `<li class="${x.done ? 'done' : ''}"><label><input type="checkbox" data-a="item-toggle" data-id="${x.id}" ${x.done ? 'checked' : ''}><span class="txt">${esc(x.text)}</span></label>${showWho ? `<span class="who" style="${pv(colorOf(x.owner))}"><span class="dot" style="background:var(--c);width:8px;height:8px"></span>${esc(nameOf(x.owner))}</span>` : ''}${x.owner === S.me ? `<button class="ghost-btn" data-a="item-del" data-id="${x.id}" aria-label="Elimina">${svg(IC.x, 16)}</button>` : '<span style="width:36px;flex:none"></span>'}</li>`).join('')}</ul>`;
@@ -619,11 +697,25 @@ function doneSection() {
     if (!list.length) return '<div class="empty">Qui finiscono le cose spuntate, dal giorno dopo.</div>';
     const groups = []; list.slice(0, 80).forEach((i) => { const g = groups[groups.length - 1]; if (g && g.day === i.doneDay) g.items.push(i); else groups.push({ day: i.doneDay, items: [i] }); });
     const y = ymd(addDays(new Date(), -1));
-    return groups.map((g) => `<div class="lbl" style="margin:12px 0 4px">${g.day === y ? 'Ieri · ' : ''}${longDate(g.day)}</div>${g.items.map((i) => `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--soft)"><span style="flex:1;font-size:14px">${esc(i.text)}</span><span class="tag">${TYPES[i.type]}</span><button class="ghost-btn" data-a="item-restore" data-id="${i.id}" aria-label="Rimetti tra le cose da fare">${svg(IC.undo, 16)}</button></div>`).join('')}`).join('');
+    return groups.map((g) => `<div class="lbl" style="margin:12px 0 4px">${g.day === y ? 'Ieri · ' : ''}${longDate(g.day)}</div>${g.items.map((i) => `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--soft)"><span style="flex:1;font-size:14px">${esc(i.text)}</span><span class="tag">${esc(typeName(i.type))}</span><button class="ghost-btn" data-a="item-restore" data-id="${i.id}" aria-label="Rimetti tra le cose da fare">${svg(IC.undo, 16)}</button></div>`).join('')}`).join('');
   });
 }
 
 // ---------- calendario ----------
+function widgetView() {
+  const d = new Date(), t = ymd(d), todayOcc = occurrences(t, t), next = occurrences(ymd(addDays(d, 1)), ymd(addDays(d, 30))), days = [];
+  next.forEach((o) => { let g = days.find((x) => x.date === o.date); if (!g) { if (days.length >= 2) return; g = { date: o.date, ev: [] }; days.push(g); } g.ev.push(o); });
+  const CALP = '<path d="M5 7h14v12H5zM5 11h14M9 4v4M15 4v4"/>', STARP = '<path d="M12 4l2.3 4.8 5.2.7-3.8 3.6 1 5.2L12 15.8 7.3 18.3l1-5.2-3.8-3.6 5.2-.7z"/>';
+  const pill = (o) => {
+    const c = evColor(o.ev), cls = 'wp' + (o.ev.repeat !== 'none' ? ' rec' : '');
+    const inner = `<span class="wi" style="background:${c}">${svg(o.ev.important ? STARP : CALP, 12)}</span><span class="wt">${o.ev.time ? '<span style="font-weight:500">' + o.ev.time + '</span> ' : ''}${esc(o.ev.title)}</span>`;
+    return o.ev.holiday ? `<div class="${cls}" style="${pv(c)}">${inner}</div>` : `<button class="${cls}" style="${pv(c)}" data-a="ev-open" data-id="${o.ev.id}" data-d="${o.date}">${inner}</button>`;
+  };
+  const lbl = (s) => { const x = parse(s); return GIORNI[dow(x)].toUpperCase() + ' ' + x.getDate() + ' ' + MESI[x.getMonth()].slice(0, 3).toUpperCase(); };
+  const more = (n) => n > 0 ? `<span class="tiny muted" style="padding-left:4px">+${n} ${n === 1 ? 'altro' : 'altri'}</span>` : '';
+  return `<section class="card widget" aria-label="Oggi e prossimi giorni"><div class="wl"><div class="wday">${GIORNI[dow(d)].toUpperCase()}</div><div class="wnum">${d.getDate()}</div><div class="wtoday">${todayOcc.length ? todayOcc.slice(0, 2).map(pill).join('') + more(todayOcc.length - 2) : '<span class="wnone">Nessun evento oggi</span>'}</div></div>
+    <div class="wr">${days.length ? days.map((g) => `<div class="wlab">${lbl(g.date)}</div>${g.ev.slice(0, 2).map(pill).join('')}${more(g.ev.length - 2)}`).join('') : '<span class="wnone">Niente nei prossimi giorni</span>'}</div></section>`;
+}
 function legend() {
   const o = other();
   return `<div class="legend"><span><span class="dot" style="background:${colorOf(S.me)}"></span>${esc(nameOf(S.me))}</span>${o ? `<span><span class="dot" style="background:${colorOf(o.id)}"></span>${esc(o.name)}</span>` : ''}<span><span class="dot" style="background:${INS}"></span>Insieme</span><span><span class="dot" style="background:${IMP}"></span>Importante</span><span><span class="dot" style="background:${HOL};opacity:.55"></span>Festività</span><span><span class="dot" style="background:var(--muted);opacity:.45"></span>Più chiari: si ripetono</span></div>`;
@@ -652,7 +744,7 @@ function calendarView() {
     body = `<div class="mhead">${['L','M','M','G','V','S','D'].map((x) => `<span>${x}</span>`).join('')}</div><div class="mgrid">${cells}</div>
       <div style="margin:16px 20px 0"><div style="font-weight:800;font-size:16px">${longDate(S.selDay)}</div><div class="stack" style="margin-top:8px">${sel.length ? sel.map((o) => evButton(o, 'ev')).join('') : '<div class="free">Niente in programma.</div>'}</div></div>`;
   }
-  return `<header class="ch"><h1>Calendario</h1><button class="pillbtn" data-a="cal-today">Oggi</button></header>
+  return `<header class="ch"><h1>Calendario</h1><button class="pillbtn" data-a="cal-today">Oggi</button></header>${widgetView()}
     <div class="cseg" role="group" aria-label="Vista"><button data-a="cal-mode" data-v="week" aria-pressed="${S.cal === 'week'}">Settimana</button><button data-a="cal-mode" data-v="month" aria-pressed="${S.cal === 'month'}">Mese</button></div>
     <div class="cnav"><button data-a="cal-move" data-v="-1" aria-label="Precedente">${svg(IC.left)}</button><div>${nav}</div><button data-a="cal-move" data-v="1" aria-label="Successivo">${svg(IC.right)}</button></div>
     ${legend()}${body}`;
@@ -746,7 +838,7 @@ function openSheet(html, opts = {}) {
   if (opts.mount) opts.mount($sheet);
 }
 function closeSheet() { if (S.pad && S.pad.kind === 'set') S.pad = null; S.sheet = null; $sheet.innerHTML = ''; document.body.style.overflow = ''; if (S.creating && !me()) { S.creating = false; S.me = null; render(); } }
-const closeBtn = () => `<button class="close" data-a="close" aria-label="Chiudi">${svg(IC.x, 18)}</button>`;
+const closeBtn = () => `<button type="button" class="close" data-a="close" aria-label="Chiudi">${svg(IC.x, 18)}</button>`;
 const pressed = (g) => { const b = $sheet.querySelector(`[data-g="${g}"][aria-pressed="true"]`); return b ? b.dataset.v : null; };
 
 function openEvent(id, date) {
@@ -775,7 +867,7 @@ function openEventForm(id, date) {
     <label class="allday"><input type="checkbox" id="f-allday" ${allDay ? 'checked' : ''}>Tutto il giorno</label>
     <div class="fld">Ripeti<div class="chips">${Object.entries(REP).map(([k, l]) => `<button type="button" class="chip" data-a="choose" data-g="rep" data-v="${k}" aria-pressed="${f.repeat === k}">${l}</button>`).join('')}</div></div>
     <div class="fld">Per chi<div class="chips">${whoBtn('me', 'Per me', colorOf(S.me))}${whoBtn('other', o ? 'Per ' + o.name : 'Per l’altra persona', o ? colorOf(o.id) : NEUTRO, !o)}${whoBtn('both', 'Insieme', INS)}</div></div>
-    <label class="impbox"><span><span style="display:block;font-weight:800;font-size:14px;color:var(--imp)">Importante</span><span class="small muted">Diventa rosso per tutti e due</span></span><input id="f-imp" type="checkbox" role="switch" data-a="ev-preview" ${f.important ? 'checked' : ''}></label>
+    <label class="impbox"><span><span style="display:block;font-weight:800;font-size:14px;color:var(--imp)">Importante</span><span class="small muted">Diventa viola per tutti e due</span></span><input id="f-imp" type="checkbox" role="switch" data-a="ev-preview" ${f.important ? 'checked' : ''}></label>
     <label class="fld">Luogo<input id="f-place" value="${esc(f.place)}" placeholder="Es. Cinema Barberini" autocomplete="off"></label>
     <label class="fld">Link Google Maps (facoltativo)<input id="f-maps" type="url" value="${esc(f.maps)}" placeholder="Incolla il link del posto"></label>
     <label class="fld">Descrizione<textarea id="f-desc" rows="3" placeholder="Note, cosa portare…">${esc(f.desc)}</textarea></label>
@@ -785,7 +877,7 @@ function evPreview() {
   const imp = $sheet.querySelector('#f-imp'); if (!imp) return;
   const w = pressed('who'), o = other();
   const c = imp.checked ? IMP : w === 'both' ? INS : w === 'other' && o ? colorOf(o.id) : colorOf(S.me);
-  const l = imp.checked ? 'rosso, importante' : w === 'both' ? 'blu, insieme' : w === 'other' && o ? 'colore di ' + o.name : 'il tuo colore';
+  const l = imp.checked ? 'viola, importante' : w === 'both' ? 'blu, insieme' : w === 'other' && o ? 'colore di ' + o.name : 'il tuo colore';
   $sheet.querySelector('#f-dot').style.background = c; $sheet.querySelector('#f-dot').style.border = '2px solid #fff';
   $sheet.querySelector('#f-lbl').textContent = 'Salva · ' + l;
 }
@@ -799,7 +891,7 @@ function openProfile(setup) {
     ${setup ? '<div class="muted" style="font-size:14px;line-height:1.5">Scegli il nome, una foto e il colore che segnerà le tue cose.</div>' : ''}
     <div class="photo-row"><div id="p-av">${avatar({ ...u, photo, color: cur }, 72)}</div><div style="display:flex;flex-direction:column;gap:6px"><label class="filebtn">Scegli foto<input id="p-photo" type="file" accept="image/*"></label>${photo ? '<button type="button" class="link-btn" style="padding:0;min-height:30px" data-a="photo-clear">Togli foto</button>' : ''}</div></div>
     <label class="fld">Nome<input id="p-name" value="${esc(u.name)}" required autocomplete="off" placeholder="Come ti chiami?"></label>
-    <div class="fld">Il tuo colore<div class="colors">${COLORS.map((c) => { const taken = o && o.color === c.k; return `<button type="button" data-a="choose" data-g="color" data-v="${c.k}" aria-pressed="${cur === c.k}" ${taken ? 'disabled' : ''}><span class="dot" style="background:${c.c};width:18px;height:18px"></span><span>${c.n}${taken ? `<span class="tiny muted" style="display:block">di ${esc(o.name)}</span>` : ''}</span></button>`; }).join('')}</div><span class="tiny muted" style="font-weight:500">Rosso e blu sono riservati a importante e insieme.</span></div>
+    <div class="fld">Il tuo colore<div class="colors">${COLORS.map((c) => { const taken = o && o.color === c.k; return `<button type="button" data-a="choose" data-g="color" data-v="${c.k}" aria-pressed="${cur === c.k}" ${taken ? 'disabled' : ''}><span class="dot" style="background:${c.c};width:18px;height:18px"></span><span>${c.n}${taken ? `<span class="tiny muted" style="display:block">di ${esc(o.name)}</span>` : ''}</span></button>`; }).join('')}</div><span class="tiny muted" style="font-weight:500">Viola e blu sono riservati a importante e insieme.</span></div>
     <button class="btn">Salva</button>${!setup && S.mode === 'firebase' ? '<button type="button" class="btn light" data-a="pin-setup">Cambia il PIN di casa</button><button type="button" class="btn light" data-a="switch-me">Cambia profilo</button>' : ''}</form>`, {
     label: 'Profilo', locked: setup,
     mount: (root) => {
@@ -873,6 +965,12 @@ document.addEventListener('click', (e) => {
     case 'demo-reset': if (confirm('Cancello i dati di prova e ricomincio?')) { localStorage.removeItem(LocalDB.key); location.reload(); } break;
     case 'item-del': run(DB.remove('items', id)); break;
     case 'item-restore': run(DB.update('items', id, { done: false, doneDay: '' })); break;
+    case 'list-new': openListForm(null); break;
+    case 'list-edit': openListForm(id); break;
+    case 'ltab': S.listTab[id] = v; render(); break;
+    case 'ls-sub-add': addSubChip(); break;
+    case 'ls-sub-del': el.closest('.subchip').remove(); break;
+    case 'list-del': { const L = S.lists.find((l) => l.id === id); if (L && confirm('Elimino la lista "' + L.name + '" e tutte le sue voci?')) { S.items.filter((i) => i.type === 'list:' + id).forEach((i) => run(DB.remove('items', i.id))); run(DB.remove('lists', id)); closeSheet(); } break; }
     case 'goal-del': run(DB.remove('goals', id)); break;
     case 'goal-copy': { const wk = weekOf(today()), last = ymd(addDays(parse(wk), -7)); S.goals.filter((g) => g.owner === S.me && g.week === last).forEach((g, i) => run(DB.add('goals', { owner: S.me, week: wk, text: g.text, mult: g.mult, done: false, createdAt: Date.now() + i }))); break; }
     case 'cal-mode': S.cal = v; if (v === 'month') S.selDay = S.anchor; render(); break;
@@ -916,10 +1014,12 @@ document.addEventListener('change', (e) => {
 document.addEventListener('input', (e) => {
   const t = e.target;
   if (t.id === 'p-name') refreshAv();
+  if (t.id === 'ls-name') { const k = autoIcon(t.value); $sheet.querySelector('#ls-icon').innerHTML = svg(LICONS[k][1], 22); $sheet.querySelector('#ls-icon-l').textContent = t.value.trim() ? 'dal nome: ' + LICONS[k][0] : 'dal nome della lista'; }
   if (t.id === 'f-time' && t.value) { const end = $sheet.querySelector('#f-end'); end.value = fromMin(toMin(t.value) + (S.sheet.dur || 60)); }
   if (t.id === 'f-end' && t.value) { const st = $sheet.querySelector('#f-time').value; if (st) S.sheet.dur = (toMin(t.value) - toMin(st) + 1440) % 1440 || 60; }
 });
 document.addEventListener('change', (e) => {
+  if (e.target.id === 'ls-hassubs') { $sheet.querySelector('#ls-subs-box').hidden = !e.target.checked; return; }
   if (e.target.id !== 'f-allday') return;
   const on = e.target.checked, st = $sheet.querySelector('#f-time'), end = $sheet.querySelector('#f-end');
   st.disabled = on; end.disabled = on;
@@ -930,7 +1030,7 @@ document.addEventListener('submit', async (e) => {
   const f = e.target, k = f.dataset.f; if (!k) return;
   e.preventDefault();
   const val = (s) => (f.querySelector(s) || {}).value?.trim() || '';
-  if (k === 'item-add') { const t = val('input'); if (!t) return; f.querySelector('input').value = ''; run(DB.add('items', { owner: S.me, type: f.dataset.type, text: t, done: false, doneDay: '', createdAt: Date.now() })); setTimeout(() => { const i = document.getElementById(f.querySelector('input').id); if (i) i.focus(); }, 30); }
+  if (k === 'item-add') { const t = val('input'); if (!t) return; f.querySelector('input').value = ''; run(DB.add('items', { owner: S.me, type: f.dataset.type, sub: f.dataset.sub || '', text: t, done: false, doneDay: '', createdAt: Date.now() })); setTimeout(() => { const i = document.getElementById(f.querySelector('input').id); if (i) i.focus(); }, 30); }
   if (k === 'goal-add') { const t = val('#in-goal'); if (!t) return; run(DB.add('goals', { owner: S.me, week: weekOf(today()), text: t, mult: Number(val('#in-mult')) || 1, done: false, createdAt: Date.now() })); const i = document.getElementById('in-goal'); if (i) i.value = ''; }
   if (k === 'ev-save') {
     const w = pressed('who'), o = other(), id = f.dataset.id;
@@ -952,6 +1052,16 @@ document.addEventListener('submit', async (e) => {
     if (!data.name) return;
     if (id) run(DB.update('places', id, data)); else run(DB.add('places', { ...data, votes: {}, createdBy: S.me, createdAt: Date.now() }));
     S.fTab = data.cat; S.fMode = data.visited ? 'visitati' : 'davisitare'; closeSheet(); render();
+  }
+  if (k === 'list-save') {
+    if (document.activeElement && document.activeElement.id === 'ls-sub-in' && document.activeElement.value.trim()) { addSubChip(); return; }
+    const name = val('#ls-name'); if (!name) return;
+    const has = f.querySelector('#ls-hassubs').checked, subs = has ? [...$sheet.querySelectorAll('.subchip')].map((c) => c.dataset.sub) : [];
+    const data = { name, shared: pressed('ls-sh') === '1', subs, icon: autoIcon(name) }, id = f.dataset.id;
+    closeSheet();
+    if (id) run(DB.update('lists', id, data));
+    else run(DB.add('lists', { ...data, owner: S.me, createdAt: Date.now() })).then((nid) => { if (nid) { S.open['list-' + nid] = true; saveOpen(); render(); } });
+    return;
   }
   if (k === 'pin-old') {
     const v = f.querySelector('#pin-old').value;
