@@ -219,11 +219,11 @@ ul.list .done .txt{text-decoration:line-through;color:var(--muted)}
 .addlist{display:block;margin:12px 20px 0;width:calc(100% - 40px)}
 /* widget */
 .widget{margin:14px 20px 0;padding:16px 14px 14px 18px;display:flex;gap:14px}
-.wl{width:126px;flex:none;display:flex;flex-direction:column}
+.wl{width:96px;flex:none;display:flex;flex-direction:column}
 .wday{font-size:12px;font-weight:800;letter-spacing:.04em;color:#B4570F}
 .wnum{font-size:46px;font-weight:700;line-height:1;letter-spacing:-.03em;margin-top:2px}
 .wtoday{margin-top:auto;display:flex;flex-direction:column;gap:5px;padding-top:10px}
-.wr{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.wr{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px}
 .wlab{font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--muted);margin-top:5px}
 .wlab:first-child{margin-top:0}
 .wp{display:flex;align-items:center;gap:6px;min-height:34px;padding:0 8px 0 5px;border-radius:11px;background:var(--s);border:0;width:100%;text-align:left}
@@ -703,18 +703,19 @@ function doneSection() {
 
 // ---------- calendario ----------
 function widgetView() {
-  const d = new Date(), t = ymd(d), todayOcc = occurrences(t, t), next = occurrences(ymd(addDays(d, 1)), ymd(addDays(d, 30))), days = [];
-  next.forEach((o) => { let g = days.find((x) => x.date === o.date); if (!g) { if (days.length >= 2) return; g = { date: o.date, ev: [] }; days.push(g); } g.ev.push(o); });
+  const d = new Date(), t = ymd(d), now = d.getHours() * 60 + d.getMinutes(), all = occurrences(t, t);
+  const over = (ev) => ev.time ? (ev.end ? toMin(ev.end) : toMin(ev.time) + 60) <= now : false;
+  const left = all.filter((o) => !over(o.ev));
   const CALP = '<path d="M5 7h14v12H5zM5 11h14M9 4v4M15 4v4"/>', STARP = '<path d="M12 4l2.3 4.8 5.2.7-3.8 3.6 1 5.2L12 15.8 7.3 18.3l1-5.2-3.8-3.6 5.2-.7z"/>';
   const pill = (o) => {
     const c = evColor(o.ev), cls = 'wp' + (o.ev.repeat !== 'none' ? ' rec' : '');
     const inner = `<span class="wi" style="background:${c}">${svg(o.ev.important ? STARP : CALP, 12)}</span><span class="wt">${o.ev.time ? '<span style="font-weight:500">' + o.ev.time + '</span> ' : ''}${esc(o.ev.title)}</span>`;
     return o.ev.holiday ? `<div class="${cls}" style="${pv(c)}">${inner}</div>` : `<button class="${cls}" style="${pv(c)}" data-a="ev-open" data-id="${o.ev.id}" data-d="${o.date}">${inner}</button>`;
   };
-  const lbl = (s) => { const x = parse(s); return GIORNI[dow(x)].toUpperCase() + ' ' + x.getDate() + ' ' + MESI[x.getMonth()].slice(0, 3).toUpperCase(); };
-  const more = (n) => n > 0 ? `<span class="tiny muted" style="padding-left:4px">+${n} ${n === 1 ? 'altro' : 'altri'}</span>` : '';
-  return `<section class="card widget" aria-label="Oggi e prossimi giorni"><div class="wl"><div class="wday">${GIORNI[dow(d)].toUpperCase()}</div><div class="wnum">${d.getDate()}</div><div class="wtoday">${todayOcc.length ? todayOcc.slice(0, 2).map(pill).join('') + more(todayOcc.length - 2) : '<span class="wnone">Nessun evento oggi</span>'}</div></div>
-    <div class="wr">${days.length ? days.map((g) => `<div class="wlab">${lbl(g.date)}</div>${g.ev.slice(0, 2).map(pill).join('')}${more(g.ev.length - 2)}`).join('') : '<span class="wnone">Niente nei prossimi giorni</span>'}</div></section>`;
+  const n = left.length - 4;
+  const right = left.length ? left.slice(0, 4).map(pill).join('') + (n > 0 ? `<span class="tiny muted" style="padding-left:4px">+${n} ${n === 1 ? 'altro' : 'altri'}</span>` : '')
+    : `<span class="wnone">${all.length ? 'Per oggi hai finito' : 'Nessun evento oggi'}</span>`;
+  return `<section class="card widget" aria-label="Oggi"><div class="wl"><div class="wday">${GIORNI[dow(d)].toUpperCase()}</div><div class="wnum">${d.getDate()}</div></div><div class="wr">${right}</div></section>`;
 }
 function legend() {
   const o = other();
@@ -740,9 +741,7 @@ function calendarView() {
       const dd = addDays(start, i), d = ymd(dd), list = occ.filter((o) => o.date === d), out = dd.getMonth() !== a.getMonth();
       return `<button class="cell ${out ? 'out' : ''} ${d === S.selDay ? 'sel' : ''} ${d === t ? 'today' : ''}" data-a="day-sel" data-d="${d}" aria-label="${longDate(d)}, ${list.length} impegni" aria-pressed="${d === S.selDay}"><span class="n">${dd.getDate()}</span>${list.slice(0, 3).map((o) => `<span class="b${o.ev.repeat !== 'none' ? ' rec' : ''}" style="background:${evColor(o.ev)}">${esc(o.ev.title)}</span>`).join('')}${list.length > 3 ? `<span class="more">+${list.length - 3}</span>` : ''}</button>`;
     }).join('');
-    const sel = occurrences(S.selDay, S.selDay);
-    body = `<div class="mhead">${['L','M','M','G','V','S','D'].map((x) => `<span>${x}</span>`).join('')}</div><div class="mgrid">${cells}</div>
-      <div style="margin:16px 20px 0"><div style="font-weight:800;font-size:16px">${longDate(S.selDay)}</div><div class="stack" style="margin-top:8px">${sel.length ? sel.map((o) => evButton(o, 'ev')).join('') : '<div class="free">Niente in programma.</div>'}</div></div>`;
+    body = `<div class="mhead">${['L','M','M','G','V','S','D'].map((x) => `<span>${x}</span>`).join('')}</div><div class="mgrid" style="margin-bottom:72px">${cells}</div>`;
   }
   return `<header class="ch"><h1>Calendario</h1><button class="pillbtn" data-a="cal-today">Oggi</button></header>${widgetView()}
     <div class="cseg" role="group" aria-label="Vista"><button data-a="cal-mode" data-v="week" aria-pressed="${S.cal === 'week'}">Settimana</button><button data-a="cal-mode" data-v="month" aria-pressed="${S.cal === 'month'}">Mese</button></div>
@@ -841,6 +840,12 @@ function closeSheet() { if (S.pad && S.pad.kind === 'set') S.pad = null; S.sheet
 const closeBtn = () => `<button type="button" class="close" data-a="close" aria-label="Chiudi">${svg(IC.x, 18)}</button>`;
 const pressed = (g) => { const b = $sheet.querySelector(`[data-g="${g}"][aria-pressed="true"]`); return b ? b.dataset.v : null; };
 
+function openDay(date) {
+  const list = occurrences(date, date);
+  openSheet(`<div class="sh-top"><h2>${cap(longDate(date))}</h2>${closeBtn()}</div>
+    <div class="stack" style="margin-top:4px">${list.length ? list.map((o) => evButton(o, 'ev')).join('') : '<div class="free">Niente in programma.</div>'}</div>
+    <div class="btns"><button class="btn" data-a="day-new" data-d="${date}">+ Nuovo impegno</button></div>`, { label: 'Impegni del giorno' });
+}
 function openEvent(id, date) {
   const ev = S.events.find((e) => e.id === id); if (!ev) return;
   const c = evColor(ev), place = ev.place || '', url = ev.maps || (place ? mapsUrl(place) : '');
@@ -976,7 +981,8 @@ document.addEventListener('click', (e) => {
     case 'cal-mode': S.cal = v; if (v === 'month') S.selDay = S.anchor; render(); break;
     case 'cal-today': S.anchor = today(); S.selDay = today(); render(); break;
     case 'cal-move': { const d = parse(S.anchor), n = Number(v); S.anchor = ymd(S.cal === 'week' ? addDays(d, 7 * n) : new Date(d.getFullYear(), d.getMonth() + n, 1)); if (S.cal === 'month') S.selDay = S.anchor; render(); break; }
-    case 'day-sel': S.selDay = el.dataset.d; S.anchor = el.dataset.d; render(); break;
+    case 'day-sel': S.selDay = el.dataset.d; S.anchor = el.dataset.d; render(); openDay(el.dataset.d); break;
+    case 'day-new': openEventForm(null, el.dataset.d); break;
     case 'ev-open': openEvent(id, el.dataset.d); break;
     case 'ev-new': openEventForm(null); break;
     case 'ev-edit': openEventForm(id); break;
@@ -1083,8 +1089,10 @@ document.addEventListener('keydown', (e) => {
 
 // a mezzanotte (o quando si riapre l'app) aggiorna "oggi"
 let lastDay = today();
-setInterval(() => { if (today() !== lastDay) { lastDay = today(); render(); } }, 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && today() !== lastDay) { lastDay = today(); render(); } });
+// il widget toglie da solo gli impegni già finiti
+const refreshWidget = () => { const w = document.querySelector('.widget'); if (w) w.outerHTML = widgetView(); };
+setInterval(() => { if (today() !== lastDay) { lastDay = today(); render(); } else refreshWidget(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (today() !== lastDay) { lastDay = today(); render(); } else refreshWidget(); });
 
 // ================== AVVIO ==================
 if (S.mode === 'firebase') { render(); FireDB.start(onData).catch((e) => { $app.innerHTML = '<div class="loading">Non riesco a collegarmi al database.<br><span class="small">' + esc(e.message) + '</span></div>'; }); }
