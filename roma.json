@@ -1,0 +1,33 @@
+{
+  "aggiornato": "2026-12-30",
+  "fonte": "asroma.com/it/maschile/calendario e comunicati della Lega Serie A",
+  "owner": "hEHN9ajr7OZKfmSRgFOXurVS0zi2",
+  "ownerName": "ALE",
+  "partite": [
+    { "id": "sa-17", "date": "2027-01-02", "time": "18:00", "comp": "Serie A", "round": "17ª giornata", "home": "Roma", "away": "Frosinone", "stadium": "Stadio Olimpico, Roma" },
+    { "id": "sa-18", "date": "2027-01-05", "time": "18:30", "comp": "Serie A", "round": "18ª giornata", "home": "Venezia", "away": "Roma", "stadium": "Stadio Pier Luigi Penzo, Venezia" },
+    { "id": "sa-19", "date": "2027-01-09", "time": "18:00", "comp": "Serie A", "round": "19ª giornata", "home": "Roma", "away": "Milan", "stadium": "Stadio Olimpico, Roma" },
+    { "id": "ci-8", "date": "2027-01-12", "time": "21:00", "comp": "Coppa Italia", "round": "ottavi di finale", "home": "Roma", "away": "Hellas Verona", "stadium": "Stadio Olimpico, Roma" },
+    { "id": "sa-20", "date": "2027-01-15", "time": "20:45", "comp": "Serie A", "round": "20ª giornata", "home": "Atalanta", "away": "Roma", "stadium": "New Balance Arena, Bergamo" },
+    { "id": "cl-7", "date": "2027-01-19", "time": "21:00", "comp": "Champions League", "round": "fase campionato", "home": "AEK Atene", "away": "Roma", "stadium": "AEK Arena, Atene" },
+    { "id": "sa-21", "date": "2027-01-23", "time": "20:45", "comp": "Serie A", "round": "21ª giornata", "home": "Roma", "away": "Udinese", "stadium": "Stadio Olimpico, Roma" },
+    { "id": "cl-8", "date": "2027-01-27", "time": "21:00", "comp": "Champions League", "round": "fase campionato", "home": "Roma", "away": "Lille", "stadium": "Stadio Olimpico, Roma" },
+    { "id": "sa-22", "date": "2027-01-31", "time": "", "comp": "Serie A", "round": "22ª giornata", "home": "Monza", "away": "Roma", "stadium": "U-Power Stadium, Monza" },
+    { "id": "sa-23", "date": "2027-02-07", "time": "", "comp": "Serie A", "round": "23ª giornata", "home": "Roma", "away": "Torino", "stadium": "Stadio Olimpico, Roma" },
+    { "id": "sa-24", "date": "2027-02-14", "time": "", "comp": "Serie A", "round": "24ª giornata", "home": "Roma", "away": "Parma", "stadium": "Stadio Olimpico, Roma" },
+    { "id": "sa-25", "date": "2027-02-21", "time": "", "comp": "Serie A", "round": "25ª giornata", "home": "Sassuolo", "away": "Roma", "stadium": "Mapei Stadium, Reggio Emilia" },
+    { "id": "sa-26", "date": "2027-02-28", "time": "", "comp": "Serie A", "round": "26ª giornata", "home": "Roma", "away": "Venezia", "stadium": "Stadio Olimpico, Roma" },
+    { "id": "sa-27", "date": "2027-03-07", "time": "", "comp": "Serie A", "round": "27ª giornata", "home": "Juventus", "away": "Roma", "stadium": "Allianz Stadium, Torino" },
+    { "id": "sa-28", "date": "2027-03-14", "time": "", "comp": "Serie A", "round": "28ª giornata", "home": "Genoa", "away": "Roma", "stadium": "Stadio Luigi Ferraris, Genova" },
+    { "id": "sa-29", "date": "2027-03-21", "time": "", "comp": "Serie A", "round": "29ª giornata", "home": "Roma", "away": "Lecce", "stadium": "Stadio Olimpico, Roma" },
+    { "id": "sa-30", "date": "2027-04-04", "time": "", "comp": "Serie A", "round": "30ª giornata", "home": "Roma", "away": "Bologna", "stadium": "Stadio Olimpico, Roma" },
+    { "id": "sa-31", "date": "2027-04-11", "time": "", "comp": "Serie A", "round": "31ª giornata", "home": "Inter", "away": "Roma", "stadium": "Stadio Giuseppe Meazza, Milano" },
+    { "id": "sa-32", "date": "2027-04-18", "time": "", "comp": "Serie A", "round": "32ª giornata", "home": "Roma", "away": "Lazio", "stadium": "Stadio Olimpico, Roma" },
+    { "id": "sa-33", "date": "2027-04-25", "time": "", "comp": "Serie A", "round": "33ª giornata", "home": "Frosinone", "away": "Roma", "stadium": "Stadio Benito Stirpe, Frosinone" },
+    { "id": "sa-34", "date": "2027-05-02", "time": "", "comp": "Serie A", "round": "34ª giornata", "home": "Roma", "away": "Napoli", "stadium": "Stadio Olimpico, Roma" },
+    { "id": "sa-35", "date": "2027-05-09", "time": "", "comp": "Serie A", "round": "35ª giornata", "home": "Fiorentina", "away": "Roma", "stadium": "Stadio Artemio Franchi, Firenze" },
+    { "id": "sa-36", "date": "2027-05-16", "time": "", "comp": "Serie A", "round": "36ª giornata", "home": "Milan", "away": "Roma", "stadium": "Stadio Giuseppe Meazza, Milano" },
+    { "id": "sa-37", "date": "2027-05-23", "time": "", "comp": "Serie A", "round": "37ª giornata", "home": "Roma", "away": "Como", "stadium": "Stadio Olimpico, Roma" },
+    { "id": "sa-38", "date": "2027-05-30", "time": "", "comp": "Serie A", "round": "38ª giornata", "home": "Cagliari", "away": "Roma", "stadium": "Unipol Domus, Cagliari" }
+  ]
+}

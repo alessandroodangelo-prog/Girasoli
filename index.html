@@ -315,7 +315,7 @@ const votoLbl = (v) => fmtR(v) + (v === 1 ? ' stella' : ' stelle');
 // ================== STATO ==================
 const S = {
   mode: FIREBASE_CONFIG ? 'firebase' : 'demo', me: null, authed: false, authReady: false, loaded: false, gate: null, pub: null, pad: null, oldCode: '',
-  users: {}, events: [], items: [], goals: [], places: [], lists: [],
+  users: {}, events: [], items: [], goals: [], places: [], lists: [], roma: null,
   tab: 'profilo', cal: 'week', anchor: today(), selDay: today(),
   open: { obiettivi:true, dafare:true, lungo:false, wish:false, mangiare:false, fatte:false },
   wTab: 'wishCose', dTab: 'todo', listTab: {}, fTab: 'ristoranti', fMode: 'visitati', sheet: null
@@ -479,6 +479,20 @@ function holidays(y) {
   out.push([ymd(e), 'Pasqua'], [ymd(addDays(e, 1)), 'Lunedì dell’Angelo']);
   return out.map(([date, title]) => ({ date, ev: { id: 'hol-' + date, title, holiday: true, repeat: 'yearly', time: '', end: '', owner: 'hol' } }));
 }
+// Partite ufficiali della Roma: stanno in roma.json (aggiornato il primo di ogni mese), non nel database
+let romaCache = { key: '', list: [] };
+function romaEvents() {
+  const j = S.roma; if (!j || !Array.isArray(j.partite)) return [];
+  const us = Object.values(S.users), want = (j.ownerName || 'ALE').toLowerCase();
+  const owner = S.users[j.owner] ? j.owner : ((us.find((u) => (u.name || '').toLowerCase() === want) || us.find((u) => (u.name || '').toLowerCase().startsWith(want)) || us[0] || {}).id || j.owner);
+  const key = owner + '|' + j.aggiornato + '|' + j.partite.length;
+  if (romaCache.key === key) return romaCache.list;
+  const list = j.partite.map((m) => ({ id: 'roma-' + m.id, roma: true, tbd: !m.time, title: m.home + ' – ' + m.away, date: m.date, time: m.time || '', end: m.time ? fromMin(toMin(m.time) + 120) : '',
+    repeat: 'none', owner, place: m.stadium || '', comp: m.comp, round: m.round || '' }));
+  romaCache = { key, list };
+  return list;
+}
+const findEv = (id) => S.events.find((e) => e.id === id) || romaEvents().find((e) => e.id === id);
 function occurrences(from, to) {
   const F = parse(from), T = parse(to), res = [];
   for (const ev of S.events) {
@@ -489,6 +503,7 @@ function occurrences(from, to) {
     else if (ev.repeat === 'weekly') { let d = st > F ? st : F; while (dow(d) !== dow(st)) d = addDays(d, 1); for (; d <= T; d = addDays(d, 7)) push(d); }
     else if (st >= F && st <= T) push(st);
   }
+  for (const ev of romaEvents()) if (ev.date >= from && ev.date <= to) res.push({ ev, date: ev.date });
   for (let y = F.getFullYear(); y <= T.getFullYear(); y++) holidays(y).forEach((h) => { if (h.date >= from && h.date <= to) res.push(h); });
   return res.sort((a, b) => a.date.localeCompare(b.date) || (a.ev.holiday ? -1 : 0) - (b.ev.holiday ? -1 : 0) || (a.ev.time || '').localeCompare(b.ev.time || ''));
 }
@@ -724,8 +739,8 @@ function legend() {
 function evButton(o, cls) {
   const ev = o.ev;
   if (ev.holiday) return `<div class="${cls} rec" style="${pv(HOL)}"><span class="dot" style="background:var(--c);width:8px;height:8px"></span><span class="t">festa</span><span class="x">${esc(ev.title)}</span></div>`;
-  const tag = evTag(ev, true);
-  return `<button class="${cls}${ev.repeat !== 'none' ? ' rec' : ''}" style="${pv(evColor(ev))}" data-a="ev-open" data-id="${ev.id}" data-d="${o.date}"><span class="dot" style="background:var(--c);width:8px;height:8px"></span><span class="t">${ev.time || 'tutto'}</span><span class="x">${esc(ev.title)}${tag && !ev.important && ev.owner !== 'both' ? `<span class="f">${esc(tag)}</span>` : ''}</span>${ev.repeat !== 'none' ? `<span style="color:var(--d)" title="Si ripete">${svg(IC.rep, 15)}</span>` : ''}</button>`;
+  const tag = ev.roma ? ev.comp + (ev.tbd ? ' · data da confermare' : '') : evTag(ev, true);
+  return `<button class="${cls}${ev.repeat !== 'none' ? ' rec' : ''}" style="${pv(evColor(ev))}" data-a="ev-open" data-id="${ev.id}" data-d="${o.date}"><span class="dot" style="background:var(--c);width:8px;height:8px"></span><span class="t"${ev.tbd ? ' style="font-size:10.5px"' : ''}>${ev.tbd ? 'da def.' : ev.time || 'tutto'}</span><span class="x">${esc(ev.title)}${tag && !ev.important && ev.owner !== 'both' ? `<span class="f">${esc(tag)}</span>` : ''}</span>${ev.repeat !== 'none' ? `<span style="color:var(--d)" title="Si ripete">${svg(IC.rep, 15)}</span>` : ''}</button>`;
 }
 function calendarView() {
   const a = parse(S.anchor);
@@ -846,8 +861,17 @@ function openDay(date) {
     <div class="stack" style="margin-top:4px">${list.length ? list.map((o) => evButton(o, 'ev')).join('') : '<div class="free">Niente in programma.</div>'}</div>
     <div class="btns"><button class="btn" data-a="day-new" data-d="${date}">+ Nuovo impegno</button></div>`, { label: 'Impegni del giorno' });
 }
+function openMatch(ev) {
+  const c = evColor(ev), url = ev.place ? mapsUrl(ev.place) : '', up = S.roma && S.roma.aggiornato;
+  openSheet(`<div class="sh-top"><div><span class="chiptag" style="${pv(c)}"><span class="dot" style="background:${c};width:8px;height:8px"></span>${esc(nameOf(ev.owner))} · partita della Roma</span><h2 style="font-size:26px;margin-top:8px">${esc(ev.title)}</h2></div>${closeBtn()}</div>
+    <div class="info">${svg(IC.clock)}<div><b>${longDate(ev.date)}</b><div class="muted">${ev.tbd ? 'Data e orario da confermare: per ora è il giorno del calendario' : ev.time + ' – ' + ev.end + ' circa'}</div></div></div>
+    ${ev.place ? `<div class="info" style="align-items:center">${svg(IC.pin)}<div style="flex:1"><b>${esc(ev.place)}</b></div><a class="maps" href="${esc(url)}" target="_blank" rel="noopener">${svg(IC.map, 15)}Apri in Maps</a></div>` : ''}
+    <div class="info">${svg(IC.text)}<div>${esc(ev.comp)}${ev.round ? ' · ' + esc(ev.round) : ''}</div></div>
+    <div class="small muted">Dal calendario ufficiale della Roma${up ? ', controllato il ' + parse(up).getDate() + ' ' + MESI[parse(up).getMonth()] : ''}. Lo ricontrollo il primo di ogni mese.</div>`, { label: 'Partita della Roma' });
+}
 function openEvent(id, date) {
-  const ev = S.events.find((e) => e.id === id); if (!ev) return;
+  const ev = findEv(id); if (!ev) return;
+  if (ev.roma) return openMatch(ev);
   const c = evColor(ev), place = ev.place || '', url = ev.maps || (place ? mapsUrl(place) : '');
   const rec = ev.repeat !== 'none';
   openSheet(`<div class="sh-top"><div><span class="chiptag" style="${pv(c)}"><span class="dot" style="background:${c};width:8px;height:8px"></span>${esc(evTag(ev, false))}</span><h2 style="font-size:26px;margin-top:8px">${esc(ev.title)}</h2></div>${closeBtn()}</div>
@@ -1095,6 +1119,9 @@ setInterval(() => { if (today() !== lastDay) { lastDay = today(); render(); } el
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (today() !== lastDay) { lastDay = today(); render(); } else refreshWidget(); });
 
 // ================== AVVIO ==================
+const loadRoma = () => fetch('roma.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((j) => { if (j && j.aggiornato !== (S.roma && S.roma.aggiornato)) { S.roma = j; if (S.loaded) render(); } }).catch(() => {});
+loadRoma();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadRoma(); });
 if (S.mode === 'firebase') { render(); FireDB.start(onData).catch((e) => { $app.innerHTML = '<div class="loading">Non riesco a collegarmi al database.<br><span class="small">' + esc(e.message) + '</span></div>'; }); }
 else LocalDB.start(onData);
 </script>
